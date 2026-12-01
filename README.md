@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# atirahOS — an interactive portfolio
 
-## Getting Started
+A portfolio that looks and works like a tiny desktop OS: draggable, resizable windows, a magnifying dock,
+Spotlight search (⌘K / Ctrl+K), a real terminal, a right-click menu, themes and wallpapers. Each project
+also gets a plain, shareable page at `/projects/<slug>`.
 
-First, run the development server:
+Built with **Next.js 16 (App Router)**, **React 19** and **TypeScript**. There are no extra runtime dependencies.
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ✏️ Make it yours (no JSX needed)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All of the content is in `/content`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| File | What it holds |
+| --- | --- |
+| `content/profile.ts` | name, roles, bio, email, socials, stats, "right now" list |
+| `content/projects.ts` | projects (each one becomes a Finder item and the page `/projects/<slug>`) |
+| `content/experience.ts` | work and education timeline |
+| `content/skills.ts` | skill groups; any skill whose name matches a project tag becomes a clickable filter |
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/
+  layout.tsx              fonts, metadata, theme script (prevents a flash on load)
+  page.tsx                renders the desktop + a hidden SEO summary
+  projects/[slug]/page.tsx  static case-study page for each project
+  not-found.tsx           "blue screen" 404
+  globals.css             design tokens + all styles (dark / light)
+components/os/
+  Desktop.tsx             the shell: wallpaper, icons, windows, boot, toasts, context menu
+  OSContext.tsx           window manager state (open/close/focus/min/max/move/resize) + preferences
+  Window.tsx              draggable / resizable window chrome
+  MenuBar.tsx  Dock.tsx  DesktopIcons.tsx  Spotlight.tsx  BootScreen.tsx  AppIcon.tsx
+  appMeta.ts              app registry: title, icon, default size, desktop/dock placement
+  apps/                   one file per app (About, Projects, Experience, Skills, Terminal, Mail, Settings, README)
+content/                  your data
+lib/                      types, OS constants, browser helpers
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Adding a new app
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Add an id to `AppId` in `lib/os.ts`.
+2. Register its title, icon and size in `components/os/appMeta.ts`.
+3. Create `components/os/apps/YourApp.tsx` and add it to `components/os/apps/index.ts`.
 
-## Deploy on Vercel
+## Deep links
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `/#projects`, `/#about`, `/#contact`, … open that app straight after boot
+- `/projects/<slug>` is a normal page you can share with recruiters
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Easter eggs
+
+Open the Terminal and try `help`, `ls`, `open pulse-dashboard`, `theme light` or `sudo hire-atirah`.
